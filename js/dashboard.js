@@ -46,7 +46,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const date = new Date(+dateParts[1], +dateParts[2] - 1, +dateParts[3],
-          timeParts ? +timeParts[1] : 23, timeParts ? +timeParts[2] : 59, timeParts ? 0 : 59);
+          timeParts ? +timeParts[1] : 23, timeParts ? +timeParts[2] : 59,
+          timeParts ? 0 : 59, timeParts ? 0 : 999);
         if (date.getFullYear() !== +dateParts[1] || date.getMonth() !== +dateParts[2] - 1 || date.getDate() !== +dateParts[3]) {
           console.warn('Se omitió una cita con fecha u hora inválida.');
           return null;
@@ -54,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return { appointment: apt, date };
       })
       .filter(item => item && item.date >= now)
-      .sort ( (a, b) => a.date - b.date )[0];
+      .sort((a, b) => a.date - b.date)[0];
 
     if (!upcoming) return;
 
