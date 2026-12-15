@@ -4,7 +4,7 @@
 
 .citas-body {
   min-height: 100vh;
-  background: var(--gradient-bg);
+  background: linear-gradient(135deg, #eacdf3 0%, #d8c8e3 100%);
   padding: var(--space-8);
 }
 

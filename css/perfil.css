@@ -4,7 +4,7 @@
 
 .perfil-body {
   min-height: 100vh;
-  background: var(--gradient-bg);
+  background: linear-gradient(135deg, #f5dfb0 0%, #efd0a5 100%);
   padding: var(--space-8);
 }
 

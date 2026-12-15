@@ -4,7 +4,7 @@
 
 .historial-body {
   min-height: 100vh;
-  background: var(--gradient-bg);
+  background: linear-gradient(135deg, #bfeee2 0%, #bce5eb 100%);
   padding: var(--space-8);
 }
 
