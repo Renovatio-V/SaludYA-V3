@@ -44,6 +44,11 @@
       </div>
     </div>
 
+    <div class="tabs appointment-views" aria-label="Vista de citas">
+      <button type="button" class="tab-btn active" id="listViewBtn" aria-pressed="true">Lista</button>
+      <button type="button" class="tab-btn" id="calendarViewBtn" aria-pressed="false">Calendario</button>
+    </div>
+
     <!-- Filter Bar -->
     <div class="filter-bar" style="margin-bottom:var(--space-6);">
       <span class="filter-bar__label">
@@ -65,6 +70,20 @@
         Completadas (<span id="countCompleted">0</span>)
       </button>
     </div>
+
+    <section class="appointment-calendar" id="appointmentCalendar" aria-labelledby="calendarTitle" hidden>
+      <div class="appointment-calendar__header">
+        <button type="button" class="calendar-nav" id="previousMonth" aria-label="Mes anterior">‹</button>
+        <h2 id="calendarTitle" aria-live="polite"></h2>
+        <button type="button" class="calendar-nav" id="nextMonth" aria-label="Mes siguiente">›</button>
+      </div>
+      <p class="appointment-calendar__hint">Citas pendientes y confirmadas desde hoy. Selecciona un día para ver sus citas.</p>
+      <div class="calendar-weekdays" aria-hidden="true">
+        <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <p class="appointment-calendar__selection" id="calendarSelection" aria-live="polite"></p>
+    </section>
 
     <!-- Layout -->
     <div class="citas-layout form-hidden" id="citasLayout">

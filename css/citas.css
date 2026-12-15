@@ -14,6 +14,70 @@
   animation: fadeIn 0.4s ease;
 }
 
+.appointment-views { margin-bottom: var(--space-4); }
+.appointment-calendar {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+.appointment-calendar[hidden] { display: none; }
+.appointment-calendar__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.appointment-calendar__header h2 { font-size: var(--font-lg); text-transform: capitalize; }
+.calendar-nav {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: rgba(197,80,232,0.10);
+  color: var(--color-primary-dark);
+  font-size: 24px;
+}
+.calendar-nav:hover { background: rgba(197,80,232,0.20); }
+.appointment-calendar__hint, .appointment-calendar__selection {
+  font-size: var(--font-sm);
+  color: var(--color-text-muted);
+  margin: var(--space-3) 0;
+}
+.appointment-calendar__selection { margin-bottom: 0; }
+.calendar-weekdays, .calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.calendar-weekdays {
+  color: var(--color-text-muted);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: var(--space-1);
+}
+.calendar-day {
+  min-height: 48px;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--font-sm);
+}
+.calendar-day:hover { background: rgba(197,80,232,0.08); }
+.calendar-day.has-appointments { color: var(--color-primary-dark); font-weight: 700; }
+.calendar-day.has-appointments::after {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: 2px auto 0;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.calendar-day[aria-pressed="true"] { background: rgba(197,80,232,0.16); }
+.calendar-day:focus-visible, .calendar-nav:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: 2px; }
+
 /* Layout: form + list side by side */
 .citas-layout {
   display: grid;

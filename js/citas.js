@@ -15,6 +15,9 @@ let appointments = [];
 let currentFilter = 'all';
 let showingForm = false;
 let pendingCancelAptId = null;
+let calendarView = false;
+let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let selectedCalendarDate = null;
 
 document.addEventListener('DOMContentLoaded', () => {
   const user = requireAuth();
@@ -64,8 +67,26 @@ document.addEventListener('DOMContentLoaded', () => {
       pill.classList.add('active');
       currentFilter = pill.dataset.filter;
       renderAppointments();
+      if (calendarView) renderCalendar();
     });
   });
+
+  const listViewBtn = document.getElementById('listViewBtn');
+  const calendarViewBtn = document.getElementById('calendarViewBtn');
+  function setCalendarView(enabled) {
+    calendarView = enabled;
+    document.getElementById('appointmentCalendar').hidden = !enabled;
+    listViewBtn.classList.toggle('active', !enabled);
+    calendarViewBtn.classList.toggle('active', enabled);
+    listViewBtn.setAttribute('aria-pressed', String(!enabled));
+    calendarViewBtn.setAttribute('aria-pressed', String(enabled));
+    if (enabled) renderCalendar();
+    renderAppointments();
+  }
+  listViewBtn.addEventListener('click', () => setCalendarView(false));
+  calendarViewBtn.addEventListener('click', () => setCalendarView(true));
+  document.getElementById('previousMonth').addEventListener('click', () => changeCalendarMonth(-1));
+  document.getElementById('nextMonth').addEventListener('click', () => changeCalendarMonth(1));
 
   // Show / hide form
   newBtn.addEventListener('click', () => {
@@ -112,6 +133,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     appointments.unshift(apt);
     Store.set('appointments', appointments);
+    if (calendarView) {
+      const [year, month] = date.split('-').map(Number);
+      calendarMonth = new Date(year, month - 1, 1);
+      selectedCalendarDate = date;
+      renderCalendar();
+    }
     updateFilterCounts();
     renderAppointments();
     hideForm();
@@ -137,9 +164,20 @@ function updateFilterCounts() {
 
 function renderAppointments() {
   const list = document.getElementById('citasList');
-  const filtered = currentFilter === 'all'
+  let filtered = currentFilter === 'all'
     ? appointments
     : appointments.filter(a => a.status === currentFilter);
+
+  if (calendarView) {
+    const monthKey = localDateKey(calendarMonth).slice(0, 7);
+    const today = localDateKey(new Date());
+    filtered = filtered.filter(a =>
+      (a.status === 'pending' || a.status === 'confirmed') &&
+      a.date >= today && a.date.startsWith(monthKey) &&
+      (!selectedCalendarDate || a.date === selectedCalendarDate)
+    ).slice().sort((a, b) => a.date.localeCompare(b.date) ||
+      (a.time || '99:99').localeCompare(b.time || '99:99', undefined, { numeric: true }));
+  }
 
   if (filtered.length === 0) {
     list.innerHTML = `
@@ -151,10 +189,72 @@ function renderAppointments() {
             <line x1="3" y1="10" x2="21" y2="10"/>
           </svg>
         </div>
-        <p class="empty-state__title">No hay citas programadas</p>
-        <p class="empty-state__text">Comienza creando tu primera cita</p>
+        <p class="empty-state__title">${calendarView ? 'No hay próximas citas para esta selección' : 'No hay citas programadas'}</p>
+        <p class="empty-state__text">${calendarView ? 'Prueba otro día, mes o filtro de estado.' : 'Comienza creando tu primera cita'}</p>
       </div>`;
     return;
+  }
+
+  function localDateKey(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function changeCalendarMonth(offset) {
+    calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + offset, 1);
+    selectedCalendarDate = null;
+    renderCalendar();
+    renderAppointments();
+  }
+
+  function renderCalendar() {
+    const grid = document.getElementById('calendarGrid');
+    const today = localDateKey(new Date());
+    const monthKey = localDateKey(calendarMonth).slice(0, 7);
+    const counts = new Map();
+    appointments.forEach(apt => {
+      if ((apt.status === 'pending' || apt.status === 'confirmed') &&
+          (currentFilter === 'all' || apt.status === currentFilter) &&
+          apt.date >= today && apt.date.startsWith(monthKey)) {
+        counts.set(apt.date, (counts.get(apt.date) || 0) + 1);
+      }
+    });
+
+    document.getElementById('calendarTitle').textContent =
+      calendarMonth.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+    document.getElementById('calendarSelection').textContent = selectedCalendarDate
+      ? `Citas del ${formatDate(selectedCalendarDate)}. Selecciona de nuevo para ver todo el mes.`
+      : 'Mostrando las próximas citas de este mes.';
+    grid.replaceChildren();
+
+    const firstDay = (calendarMonth.getDay() + 6) % 7;
+    for (let i = 0; i < firstDay; i++) {
+      const blank = document.createElement('span');
+      blank.setAttribute('aria-hidden', 'true');
+      grid.appendChild(blank);
+    }
+    const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day);
+      const dateKey = localDateKey(date);
+      const count = counts.get(dateKey) || 0;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'calendar-day' + (count ? ' has-appointments' : '');
+      button.textContent = day;
+      button.setAttribute('aria-label', `${formatDate(dateKey)}: ${count} ${count === 1 ? 'cita' : 'citas'}`);
+      button.setAttribute('aria-pressed', String(selectedCalendarDate === dateKey));
+      button.addEventListener('click', () => {
+        selectedCalendarDate = selectedCalendarDate === dateKey ? null : dateKey;
+        renderCalendar();
+        renderAppointments();
+        const selectedButton = grid.querySelector(`[aria-label^="${formatDate(dateKey)}:"]`);
+        if (selectedButton) selectedButton.focus();
+      });
+      grid.appendChild(button);
+    }
   }
 
   list.innerHTML = filtered.map(apt => `
@@ -223,6 +323,7 @@ function save() {
   Store.set('appointments', appointments);
   updateFilterCounts();
   renderAppointments();
+  if (calendarView) renderCalendar();
   showToast('Estado actualizado', 'success');
 }
 
