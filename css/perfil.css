@@ -87,6 +87,16 @@
   flex-direction: column;
   gap: var(--space-4);
 }
+.security-form .form-label svg { color: #966010; }
+.security-form .form-control:focus {
+  border-color: #966010;
+  box-shadow: 0 0 0 3px rgba(150,96,16,0.16);
+}
+#savePasswordBtn {
+  background: #966010;
+  box-shadow: 0 4px 20px rgba(150,96,16,0.25);
+}
+#savePasswordBtn:hover { background: #78470c; }
 
 /* Password strength */
 .password-strength {
@@ -117,8 +127,9 @@
 }
 
 /* Warning tabs for profile */
-.tabs.warning .tab-btn.active {
-  color: var(--color-warning-dark);
+.perfil-container .tabs .tab-btn.active,
+.perfil-container .tabs .tab-btn:not(.active):hover {
+  color: #825008;
 }
 
 @media (max-width: 600px) {
