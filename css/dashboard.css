@@ -4,12 +4,12 @@
 
 .dashboard-body {
   min-height: 100vh;
-  background: var(--gradient-bg);
+  background: linear-gradient(135deg, #eacdf3 0%, #bfeee2 50%, #f5dfb0 100%);
   padding: var(--space-8);
 }
 
 .dashboard-container {
-  max-width: 960px;
+  max-width: 1120px;
   margin: 0 auto;
   animation: fadeIn 0.4s ease;
 }
@@ -25,7 +25,8 @@
 .menu-card {
   background: var(--color-card);
   border-radius: var(--radius-xl);
-  padding: var(--space-8) var(--space-6);
+  min-height: 240px;
+  padding: var(--space-10) var(--space-8);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
@@ -57,7 +58,7 @@
 .menu-card--profile::before      { background: rgba(230,184,77,0.04); }
 
 .menu-card__icon {
-  width: 56px; height: 56px;
+  width: 64px; height: 64px;
   border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
@@ -73,13 +74,13 @@
 
 .menu-card__content { position: relative; z-index: 1; }
 .menu-card__title {
-  font-size: var(--font-lg);
+  font-size: var(--font-xl);
   font-weight: 700;
   color: var(--color-text);
   margin-bottom: var(--space-1);
 }
 .menu-card__desc {
-  font-size: var(--font-sm);
+  font-size: var(--font-base);
   color: var(--color-text-muted);
   line-height: 1.5;
 }
@@ -111,13 +112,11 @@
   color: var(--color-text-muted);
   line-height: 1.5;
 }
-.info-box__item::before {
-  content: '•';
+.info-box__item svg {
+  width: 20px;
+  height: 20px;
   color: var(--color-primary);
-  font-size: 18px;
-  line-height: 1;
   flex-shrink: 0;
-  margin-top: 1px;
 }
 
 @media (max-width: 640px) {
