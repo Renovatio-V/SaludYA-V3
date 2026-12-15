@@ -26,6 +26,30 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('address').value   = user.address    || '';
   document.getElementById('bloodType').value = user.bloodType  || '';
 
+  const profileFields = [
+    { id: 'fullName', label: 'nombre' },
+    { id: 'email', label: 'correo electrónico', valid: isValidEmail },
+    { id: 'phone', label: 'teléfono' },
+    { id: 'birthdate', label: 'fecha de nacimiento' },
+    { id: 'address', label: 'dirección' },
+    { id: 'bloodType', label: 'tipo de sangre' }
+  ];
+  function updateProfileCompletion() {
+    const missing = profileFields.filter(field => {
+      const value = document.getElementById(field.id).value.trim();
+      return !value || (field.valid && !field.valid(value));
+    });
+    const completed = profileFields.length - missing.length;
+    const percent = Math.round(completed / profileFields.length * 100);
+    document.getElementById('profileProgress').value = percent;
+    document.getElementById('profileProgressText').textContent = `${percent}% (${completed} de ${profileFields.length})`;
+    document.getElementById('profileProgressHint').textContent = missing.length
+      ? `Por completar: ${missing.map(field => field.label).join(', ')}.`
+      : 'Todos los campos están completos.';
+  }
+  profileFields.forEach(field => document.getElementById(field.id).addEventListener('input', updateProfileCompletion));
+  updateProfileCompletion();
+
   // Save personal info
   document.getElementById('savePersonalBtn').addEventListener('click', () => {
     const updated = {

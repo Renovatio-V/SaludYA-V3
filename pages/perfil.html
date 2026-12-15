@@ -46,6 +46,16 @@
         <div class="perfil-card__body">
           <div class="perfil-card__section-title">Información Personal</div>
 
+          <div class="profile-completion">
+            <div class="profile-completion__header">
+              <label for="profileProgress">Perfil completado</label>
+              <span id="profileProgressText"></span>
+            </div>
+            <progress id="profileProgress" max="100" value="0"></progress>
+            <p id="profileProgressHint" class="profile-completion__hint"></p>
+            <p class="profile-completion__hint">El progreso refleja los campos actuales; guarda los cambios para conservarlos.</p>
+          </div>
+
           <div class="form-grid">
 
             <div class="form-group">
