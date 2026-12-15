@@ -195,68 +195,6 @@ function renderAppointments() {
     return;
   }
 
-  function localDateKey(date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  }
-
-  function changeCalendarMonth(offset) {
-    calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + offset, 1);
-    selectedCalendarDate = null;
-    renderCalendar();
-    renderAppointments();
-  }
-
-  function renderCalendar() {
-    const grid = document.getElementById('calendarGrid');
-    const today = localDateKey(new Date());
-    const monthKey = localDateKey(calendarMonth).slice(0, 7);
-    const counts = new Map();
-    appointments.forEach(apt => {
-      if ((apt.status === 'pending' || apt.status === 'confirmed') &&
-          (currentFilter === 'all' || apt.status === currentFilter) &&
-          apt.date >= today && apt.date.startsWith(monthKey)) {
-        counts.set(apt.date, (counts.get(apt.date) || 0) + 1);
-      }
-    });
-
-    document.getElementById('calendarTitle').textContent =
-      calendarMonth.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
-    document.getElementById('calendarSelection').textContent = selectedCalendarDate
-      ? `Citas del ${formatDate(selectedCalendarDate)}. Selecciona de nuevo para ver todo el mes.`
-      : 'Mostrando las próximas citas de este mes.';
-    grid.replaceChildren();
-
-    const firstDay = (calendarMonth.getDay() + 6) % 7;
-    for (let i = 0; i < firstDay; i++) {
-      const blank = document.createElement('span');
-      blank.setAttribute('aria-hidden', 'true');
-      grid.appendChild(blank);
-    }
-    const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
-    for (let day = 1; day <= daysInMonth; day++) {
-      const date = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day);
-      const dateKey = localDateKey(date);
-      const count = counts.get(dateKey) || 0;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'calendar-day' + (count ? ' has-appointments' : '');
-      button.textContent = day;
-      button.setAttribute('aria-label', `${formatDate(dateKey)}: ${count} ${count === 1 ? 'cita' : 'citas'}`);
-      button.setAttribute('aria-pressed', String(selectedCalendarDate === dateKey));
-      button.addEventListener('click', () => {
-        selectedCalendarDate = selectedCalendarDate === dateKey ? null : dateKey;
-        renderCalendar();
-        renderAppointments();
-        const selectedButton = grid.querySelector(`[aria-label^="${formatDate(dateKey)}:"]`);
-        if (selectedButton) selectedButton.focus();
-      });
-      grid.appendChild(button);
-    }
-  }
-
   list.innerHTML = filtered.map(apt => `
     <div class="cita-item" id="apt-${apt.id}">
       <div class="cita-item__header">
@@ -306,6 +244,68 @@ function renderAppointments() {
       </div>
     </div>
   `).join('');
+}
+
+function localDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function changeCalendarMonth(offset) {
+  calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + offset, 1);
+  selectedCalendarDate = null;
+  renderCalendar();
+  renderAppointments();
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  const today = localDateKey(new Date());
+  const monthKey = localDateKey(calendarMonth).slice(0, 7);
+  const counts = new Map();
+  appointments.forEach(apt => {
+    if ((apt.status === 'pending' || apt.status === 'confirmed') &&
+        (currentFilter === 'all' || apt.status === currentFilter) &&
+        apt.date >= today && apt.date.startsWith(monthKey)) {
+      counts.set(apt.date, (counts.get(apt.date) || 0) + 1);
+    }
+  });
+
+  document.getElementById('calendarTitle').textContent =
+    calendarMonth.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+  document.getElementById('calendarSelection').textContent = selectedCalendarDate
+    ? `Citas del ${formatDate(selectedCalendarDate)}. Selecciona de nuevo para ver todo el mes.`
+    : 'Mostrando las próximas citas de este mes.';
+  grid.replaceChildren();
+
+  const firstDay = (calendarMonth.getDay() + 6) % 7;
+  for (let i = 0; i < firstDay; i++) {
+    const blank = document.createElement('span');
+    blank.setAttribute('aria-hidden', 'true');
+    grid.appendChild(blank);
+  }
+  const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day);
+    const dateKey = localDateKey(date);
+    const count = counts.get(dateKey) || 0;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'calendar-day' + (count ? ' has-appointments' : '');
+    button.textContent = day;
+    button.setAttribute('aria-label', `${formatDate(dateKey)}: ${count} ${count === 1 ? 'cita' : 'citas'}`);
+    button.setAttribute('aria-pressed', String(selectedCalendarDate === dateKey));
+    button.addEventListener('click', () => {
+      selectedCalendarDate = selectedCalendarDate === dateKey ? null : dateKey;
+      renderCalendar();
+      renderAppointments();
+      const selectedButton = grid.querySelector(`[aria-label^="${formatDate(dateKey)}:"]`);
+      if (selectedButton) selectedButton.focus();
+    });
+    grid.appendChild(button);
+  }
 }
 
 function confirmApt(id) {
