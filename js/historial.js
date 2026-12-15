@@ -22,11 +22,14 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById(btn.dataset.tab).classList.add('active');
+      applyHistoryFilters();
     });
   });
 
-  renderRecords(records);
-  renderPrescriptions(prescriptions);
+  ['historySearch', 'historyFrom', 'historyTo'].forEach(id => {
+    document.getElementById(id).addEventListener('input', applyHistoryFilters);
+  });
+  applyHistoryFilters();
 
   // Modal close
   document.getElementById('closeModal').addEventListener('click', closeRatingModal);
@@ -37,8 +40,40 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+function applyHistoryFilters() {
+  const search = normalizeSearch(document.getElementById('historySearch').value.trim());
+  const from = document.getElementById('historyFrom').value;
+  const to = document.getElementById('historyTo').value;
+  const prescriptionsTab = document.getElementById('prescriptionsTab').classList.contains('active');
+  const invalidRange = Boolean(from && to && from > to);
+  document.getElementById('historyDates').hidden = prescriptionsTab;
+  document.getElementById('historyDateMessage').hidden = prescriptionsTab || !invalidRange;
+  document.getElementById('prescriptionDateMessage').hidden = !prescriptionsTab;
+
+  const matches = (item, fields) => !search || fields.some(field =>
+    normalizeSearch(String(item[field] || '')).includes(search)
+  );
+  const records = (Store.get('medical_records') || []).filter(record =>
+    !invalidRange && (!from || record.date >= from) && (!to || record.date <= to) &&
+    matches(record, ['name', 'doctor', 'specialty', 'diagnosis', 'prescription', 'review'])
+  );
+  const prescriptions = (Store.get('prescriptions') || []).filter(prescription =>
+    matches(prescription, ['medication', 'dosage', 'frequency', 'doctor', 'indication'])
+  );
+  renderRecords(records);
+  renderPrescriptions(prescriptions);
+}
+
+function normalizeSearch(value) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+}
+
 function renderRecords(records) {
   const container = document.getElementById('servicesList');
+  if (!records.length) {
+    container.innerHTML = '<p class="history-empty">No se encontraron servicios para estos filtros.</p>';
+    return;
+  }
   container.innerHTML = records.map(r => `
     <div class="service-card">
       <div class="service-card__header">
@@ -113,6 +148,10 @@ function renderRecords(records) {
 
 function renderPrescriptions(prescriptions) {
   const container = document.getElementById('prescriptionsList');
+  if (!prescriptions.length) {
+    container.innerHTML = '<p class="history-empty">No se encontraron prescripciones para esta búsqueda.</p>';
+    return;
+  }
   container.innerHTML = prescriptions.map(p => `
     <div class="prescription-card">
       <div class="prescription-card__name">${p.medication}</div>
@@ -179,7 +218,7 @@ function submitRating() {
     rec.rating = currentRating;
     if (review) rec.review = review;
     Store.set('medical_records', records);
-    renderRecords(records);
+    applyHistoryFilters();
     closeRatingModal();
     showToast('¡Gracias por tu calificación!', 'success');
   }

@@ -42,6 +42,25 @@
       <button class="tab-btn" data-tab="prescriptionsTab">Ver Prescripciones</button>
     </div>
 
+    <div class="history-filters">
+      <div class="form-group">
+        <label class="form-label" for="historySearch">Buscar en el historial</label>
+        <input class="form-control" type="search" id="historySearch" placeholder="Servicio, doctor, diagnóstico o medicamento">
+      </div>
+      <div class="history-filters__dates" id="historyDates">
+        <div class="form-group">
+          <label class="form-label" for="historyFrom">Desde</label>
+          <input class="form-control" type="date" id="historyFrom">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="historyTo">Hasta</label>
+          <input class="form-control" type="date" id="historyTo">
+        </div>
+      </div>
+      <p class="history-filters__message" id="historyDateMessage" role="status" hidden>La fecha inicial debe ser anterior o igual a la fecha final.</p>
+      <p class="history-filters__message" id="prescriptionDateMessage" hidden>Las prescripciones no tienen fecha registrada; la búsqueda se aplica al texto.</p>
+    </div>
+
     <!-- Services Tab -->
     <div class="tab-content active" id="servicesTab">
       <div id="servicesList"></div>
